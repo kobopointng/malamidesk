@@ -7,12 +7,14 @@ export default function FlyerMaker() {
   const cv = useRef<HTMLCanvasElement>(null), [a, setA] = useState<Assets | null>(null);
   const [style, setStyle] = useState<Style>('rally'), [format, setFormat] = useState<Format>('post'), [slogan, setSlogan] = useState(0);
   const [name, setName] = useState(''), [place, setPlace] = useState(''), [pic, setPic] = useState<Pic | null>(null), [msg, setMsg] = useState(''), [busy, setBusy] = useState(false);
-  const drag = useRef<{ x: number; y: number } | null>(null);
+  const looks = useRef<HTMLFieldSetElement>(null), drag = useRef<{ x: number; y: number } | null>(null);
   useEffect(() => {
     assets().then(setA, () => setMsg('The flyer images did not load. Refresh the page to try again.'));
     try { const s = JSON.parse(localStorage.getItem('malami-me') || '{}'); if (s.name) setName(String(s.name).slice(0, 26)); if (LGAS.includes(s.lga)) setPlace(s.lga); } catch { /* storage is optional */ }
   }, []);
   useEffect(() => { if (a && cv.current) drawFlyer(cv.current, a, { style, format, slogan, name, place, pic }); }, [a, style, format, slogan, name, place, pic]);
+  // The small previews wait for a pause in typing or dragging.
+  useEffect(() => { if (!a) return; const t = setTimeout(() => looks.current?.querySelectorAll('canvas').forEach((c, i) => drawFlyer(c, a, { style: STYLES[i].id, format: 'post', slogan, name, place, pic })), 180); return () => clearTimeout(t); }, [a, slogan, name, place, pic]);
 
   async function choose(file?: File) {
     if (!file) return; setMsg('');
@@ -46,7 +48,7 @@ export default function FlyerMaker() {
         </label>
         {pic && <label className="field" htmlFor="zoom">Picture size<input id="zoom" type="range" min="1" max="3" step="0.01" value={pic.zoom} onChange={(e) => setPic({ ...pic, zoom: +e.target.value })} /><small>Drag on the flyer to move your picture.</small></label>}
         <label className="field" htmlFor="fname">Your name<input id="fname" value={name} maxLength={26} autoComplete="name" onChange={(e) => setName(e.target.value)} /></label>
-        <Pick title="Design" items={STYLES.map((s) => [s.id, s.label] as const)} on={style} set={setStyle} />
+        <fieldset className="looks" ref={looks}><legend>Design</legend>{STYLES.map((s) => <button type="button" key={s.id} aria-pressed={s.id === style} onClick={() => setStyle(s.id)}><canvas width={1080} height={1350} aria-hidden="true" /><span>{s.label}</span></button>)}</fieldset>
         <details className="more"><summary>Change message, size or place</summary>
         <label className="field" htmlFor="fplace">Local government<select id="fplace" value={place} onChange={(e) => setPlace(e.target.value)}><option value="">Kebbi 2027</option>{LGAS.map((l) => <option key={l}>{l}</option>)}</select></label>
         <Pick title="Message" items={SLOGANS.map((s, i) => [i, `${s.small} ${s.big === 'MALAMI' ? 'Malami' : '· Sai Malami'}`] as const)} on={slogan} set={setSlogan} />

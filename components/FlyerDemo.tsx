@@ -11,7 +11,7 @@ const STEPS = [
 const BEATS = [2, 3, 1]; // how many small moments each step plays
 
 /** A drawn stand-in supporter, so the demo never shows a real person. */
-function sample(): Pic {
+export function sample(): Pic {
   const c = document.createElement('canvas'); c.width = c.height = 600; const x = c.getContext('2d')!;
   const g = x.createLinearGradient(0, 0, 600, 600); g.addColorStop(0, '#ffe08a'); g.addColorStop(1, '#f2a93b'); x.fillStyle = g; x.fillRect(0, 0, 600, 600);
   x.fillStyle = '#fff'; x.beginPath(); x.ellipse(300, 640, 250, 210, 0, 0, 7); x.fill();
@@ -26,7 +26,7 @@ export default function FlyerDemo() {
   const box = useRef<HTMLDivElement>(null), [step, setStep] = useState(0), [beat, setBeat] = useState(0), [auto, setAuto] = useState(false);
   useEffect(() => {
     let live = true; const el = box.current!;
-    assets().then((a) => { if (!live) return; const pic = sample(); el.querySelectorAll<HTMLCanvasElement>('.screen canvas').forEach((c, i) => drawFlyer(c, a, { style: STYLES[Math.max(0, i - 1)].id, format: 'post', slogan: 0, name: i ? 'Musa' : '', place: '', pic: i ? pic : null })); }).catch(() => {});
+    assets().then((a) => { if (!live) return; const pic = sample(); el.querySelectorAll<HTMLCanvasElement>('.screen canvas').forEach((c, i) => drawFlyer(c, a, { style: STYLES[Math.max(0, i - 1)].id, format: 'story', slogan: 0, name: i ? 'Musa' : '', place: '', pic: i ? pic : null })); }).catch(() => {});
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setBeat(1); return () => { live = false; }; }
     const io = new IntersectionObserver(([e]) => setAuto(e.isIntersecting), { threshold: 0.35 }); io.observe(el);
     return () => { live = false; io.disconnect(); };
@@ -43,8 +43,7 @@ export default function FlyerDemo() {
       <h2 className="hang" aria-label="Make your flyer">{'Make your flyer'.split(' ').map((w, i) => <span key={w} className={i === 2 ? 'on' : ''} aria-hidden="true">{w.split('').map((l, k) => <i key={k} style={{ '--d': `${(i * 5 + k) * -0.37}s` } as React.CSSProperties}>{l}</i>)}</span>)}</h2>
       <div className="word" aria-hidden="true" key={step}>{S.tab}</div>
       <div className="phone" aria-hidden="true"><div className="screen">
-        <div className="bar"><img src="/img/adc.png" alt="" width="26" height="24" />Malami Desk</div>
-        <div className="sheetpic">{[0, 1, 2, 3].map((i) => <canvas key={i} width={1080} height={1350} className={i === show ? 'in' : ''} />)}</div>
+        <div className="sheetpic">{[0, 1, 2, 3].map((i) => <canvas key={i} width={1080} height={1920} className={i === show ? 'in' : ''} />)}</div>
         <div className="ui u0"><b>{beat ? 'Looking good, Musa' : 'Add your picture'}</b></div>
         <div className="ui u1">{STYLES.map((s, i) => <u key={s.id} className={`${s.id} ${i === beat ? 'on' : ''}`} />)}</div>
         <div className="ui u2"><b>Shared to your status</b></div>

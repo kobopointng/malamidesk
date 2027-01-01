@@ -23,13 +23,13 @@ function Num({ to }: { to: number }) {
 }
 export function CountPill() {
   const s = useStats();
-  return <Link href="/#support" className="countpill"><i aria-hidden="true" />{s && s.total > 0 ? <span><b><Num to={s.total} /></b> {s.total === 1 ? 'supporter' : 'supporters'} registered</span> : <span>Registration is open</span>}</Link>;
+  return <Link href="/#support" className="countpill"><i aria-hidden="true" />{s && s.total > 0 ? <span><b><Num to={s.total} /></b> {s.total === 1 ? 'supporter' : 'supporters'} registered</span> : <span>{s ? 'Be the first to register' : 'Kebbi 2027'}</span>}</Link>;
 }
 export function SupportBoard() {
   const s = useStats(), [all, setAll] = useState(false), n = (l: string) => s?.lgas[l] || 0, max = Math.max(1, ...LGAS.map(n));
   const list = [...LGAS].sort((a, b) => n(b) - n(a)), shown = all ? list : list.slice(0, 5);
   return <div className="board">
-    <div className="total"><div className="big">{s ? <Num to={s.total} /> : '–'}</div><p>{s?.total === 0 ? 'Be the first name on the list.' : 'people have registered so far.'}</p><Link className="btn light" href="/join">Add my name</Link></div>
+    <div className="total"><div className="big">{s ? <Num to={s.total} /> : '–'}</div><p>{!s ? 'The live count is loading.' : s.total === 0 ? 'Be the first name on the list.' : s.total === 1 ? 'person has registered so far.' : 'people have registered so far.'}</p><Link className="btn light" href="/join">Add my name</Link></div>
     <div><ol className="lgas" id="lgas">{shown.map((l) => <li key={l}><span>{l}</span><i style={{ '--w': `${(n(l) / max) * 100}%` } as React.CSSProperties} /><b>{n(l).toLocaleString('en-NG')}</b></li>)}</ol><button className="btn glass sm" aria-expanded={all} aria-controls="lgas" onClick={() => setAll(!all)}>{all ? 'Show fewer' : 'See all 21 local governments'}</button></div>
   </div>;
 }
